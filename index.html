@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Interview Skills Pilot Study</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#1a2a4a;--teal:#2a7a6a;--teal-light:#e8f5f2;
+  --orange:#e8820a;--green:#2e7d32;--red:#c62828;
+  --border:#dde3ec;--bg:#f5f7fa;--white:#fff;
+  --text:#1a2a4a;--muted:#6b7a99;--mono:'Courier New',monospace;
+  --accent:#1565c0;--accent-light:#e3f2fd;
+}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text);font-size:13px}
+#login-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;background:#0d1b35}
+.l-logo{font-size:48px;margin-bottom:12px}
+.l-title{font-size:22px;font-weight:700;color:#fff;margin-bottom:4px;text-align:center}
+.l-sub{font-size:12px;color:#90a8c8;margin-bottom:28px;letter-spacing:.06em;text-transform:uppercase}
+.l-box{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:28px;width:100%;max-width:340px}
+.l-box label{display:block;font-size:11px;color:#90a8c8;margin-bottom:5px;letter-spacing:.05em;text-transform:uppercase}
+.l-box input{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:10px 13px;color:#fff;font-size:14px;margin-bottom:14px;outline:none;transition:border-color .2s}
+.l-box input:focus{border-color:#4f9ef7}
+.l-box input::placeholder{color:#4a6a8a}
+.l-err{color:#f87171;font-size:12px;margin-bottom:10px;display:none}
+.btn-login{width:100%;background:var(--teal);color:#fff;border:none;border-radius:8px;padding:11px;font-size:14px;font-weight:700;cursor:pointer}
+.btn-login:hover{background:#1f5c50}
+.l-hint{font-size:11px;color:#4a6a8a;text-align:center;margin-top:12px}
+#app{display:none;flex-direction:column;min-height:100vh}
+.top-nav{background:var(--navy);color:#fff;padding:0 16px;display:flex;align-items:center;justify-content:space-between;height:48px;flex-shrink:0}
+.nav-brand{font-size:14px;font-weight:700;color:#fff;display:flex;align-items:center;gap:8px}
+.nav-r{display:flex;align-items:center;gap:10px}
+.nav-av{width:28px;height:28px;border-radius:50%;background:var(--teal);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff}
+.nav-nm{font-size:12px;color:#90a8c8}
+.btn-out{background:none;border:1px solid rgba(255,255,255,.2);color:#90a8c8;border-radius:5px;padding:4px 10px;font-size:11px;cursor:pointer}
+.btn-out:hover{border-color:#f87171;color:#f87171}
+.tabs-bar{background:var(--white);border-bottom:1px solid var(--border);padding:0 16px;display:flex}
+.tab-btn{padding:10px 18px;font-size:13px;border:none;background:none;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;font-family:Arial,sans-serif}
+.tab-btn.active{color:var(--teal);border-bottom-color:var(--teal);font-weight:600}
+#view-p{display:none}
+.vc-row{background:var(--white);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:44px}
+.vc-lbl{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+.vc-pill{background:var(--bg);border:1px solid var(--border);border-radius:20px;padding:5px 14px;font-size:12px;cursor:pointer;color:var(--text);transition:all .2s;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.vc-pill.active{background:var(--accent-light);border-color:var(--accent);color:var(--accent);font-weight:600}
+.reminder-bar{background:#fff8e1;border-bottom:1px solid #ffcc02;padding:7px 14px;font-size:12px;color:#7a5800;display:none;align-items:center;gap:8px}
+.rem-x{margin-left:auto;background:none;border:none;cursor:pointer;color:#7a5800;font-size:16px}
+.player-layout{display:grid;grid-template-columns:1fr 185px 250px;min-height:calc(100vh - 160px)}
+.video-col{background:#000;display:flex;flex-direction:column}
+.vplayer-wrap{flex:1;position:relative;background:#111;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.vplayer-wrap video{position:absolute;inset:0;width:100%;height:100%;background:#000;outline:none}
+.placeholder{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#555;text-align:center;padding:20px}
+.placeholder .ico{font-size:44px}
+.placeholder p{font-size:12px;line-height:1.6;color:#666}
+.live-bar{background:#111;padding:6px 12px;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#4caf50;animation:blink 1.4s infinite;flex-shrink:0}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.live-lbl{font-size:11px;color:#999}
+.live-val{font-family:var(--mono);font-size:13px;font-weight:700;color:#4caf50;min-width:42px}
+.snap-ok{font-size:11px;color:#4caf50;display:none}
+.btn-snap{background:#1e3050;border:1px solid #3a5880;color:#90bfff;border-radius:5px;padding:4px 12px;font-size:11px;cursor:pointer;margin-left:auto;white-space:nowrap}
+.btn-snap:hover{background:#253d70}
+.add-bar{background:var(--navy);padding:7px 12px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.add-hint{font-size:11px;color:#90a8c8}
+.btn-add-c{background:var(--teal);color:#fff;border:none;border-radius:6px;padding:6px 16px;font-size:12px;font-weight:700;cursor:pointer}
+.btn-add-c:hover{background:#1f5c50}
+.tips-col{border-left:1px solid var(--border);background:var(--white);display:flex;flex-direction:column;overflow:hidden}
+.col-head{background:var(--navy);color:#fff;padding:9px 12px;font-size:13px;font-weight:600;flex-shrink:0}
+.tips-body{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.tip{background:var(--teal-light);border-left:3px solid var(--teal);border-radius:0 6px 6px 0;padding:8px 10px;font-size:11px;color:#1a3a35;line-height:1.55}
+.comments-col{border-left:1px solid var(--border);background:var(--white);display:flex;flex-direction:column;overflow:hidden}
+.ch{padding:9px 12px;border-bottom:1px solid var(--border);font-size:13px;font-weight:700;flex-shrink:0;display:flex;align-items:center;justify-content:space-between}
+.ccount{font-size:11px;font-weight:400;color:var(--muted)}
+.clist{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:10px}
+.c-row{display:flex;gap:7px}
+.c-ts-col{width:36px;flex-shrink:0;text-align:center;padding-top:2px}
+.c-ts-lnk{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:600;cursor:pointer;display:block}
+.c-ts-lnk:hover{text-decoration:underline}
+.c-ico{font-size:13px;color:#ccc;margin-top:4px}
+.c-card{flex:1;border:1px solid var(--border);border-radius:7px;overflow:hidden}
+.cq-bar{padding:3px 8px;font-size:10px;font-weight:700;color:#fff}
+.cq-h{background:var(--green)}.cq-m{background:var(--orange)}.cq-l{background:var(--red)}
+.c-asp{font-size:11px;color:var(--muted);padding:4px 8px;border-bottom:1px solid #f0f0f0}
+.c-asp b{color:var(--text)}
+.c-body{font-size:12px;padding:5px 8px;line-height:1.5}
+.no-c{text-align:center;padding:2rem 1rem;color:var(--muted);font-size:12px}
+#view-admin{display:none;padding:16px;overflow-y:auto}
+.a-sec{margin-bottom:22px}
+.a-sec h3{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center}
+.stat-n{font-size:26px;font-weight:700;color:var(--teal)}
+.stat-l{font-size:11px;color:var(--muted);margin-top:3px;text-transform:uppercase}
+.drop-zone{border:2px dashed var(--border);border-radius:12px;padding:28px;text-align:center;cursor:pointer;transition:all .2s;background:var(--white);position:relative}
+.drop-zone:hover,.drop-zone.drag{border-color:var(--teal);background:var(--teal-light)}
+.drop-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.drop-icon{font-size:36px;margin-bottom:8px}
+.drop-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:3px}
+.drop-sub{font-size:12px;color:var(--muted)}
+.drop-fmt{font-size:11px;color:var(--muted);margin-top:6px;background:var(--bg);border-radius:5px;padding:3px 10px;display:inline-block}
+.title-row{display:flex;gap:8px;margin-top:10px}
+.title-row input{flex:1;border:1px solid var(--border);border-radius:7px;padding:8px 12px;font-size:13px;outline:none;color:var(--text);font-family:Arial,sans-serif}
+.title-row input:focus{border-color:var(--teal)}
+.btn-add-v{background:var(--teal);color:#fff;border:none;border-radius:7px;padding:8px 18px;font-size:13px;font-weight:600;cursor:pointer}
+.btn-add-v:hover{background:#1f5c50}
+.btn-add-v:disabled{background:#aaa;cursor:not-allowed}
+.file-ready{background:var(--teal-light);border:1px solid var(--teal);border-radius:8px;padding:10px 14px;margin-top:10px;display:none;align-items:center;gap:10px}
+.file-ready-name{font-size:13px;font-weight:600;color:var(--teal);flex:1}
+.file-ready-size{font-size:11px;color:var(--muted);font-family:var(--mono)}
+.vlist{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.vli{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:10px 12px;display:flex;align-items:center;gap:10px}
+.vli-icon{width:64px;height:40px;border-radius:5px;background:#111;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:22px}
+.vli-info{flex:1}
+.vli-title{font-size:13px;font-weight:600}
+.vli-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.btn-rm{background:none;border:none;color:#ccc;cursor:pointer;font-size:20px}
+.btn-rm:hover{color:var(--red)}
+.creds-box{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:14px}
+.creds-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin-top:10px;max-height:220px;overflow-y:auto}
+.cred-item{background:var(--bg);border-radius:6px;padding:6px 10px;font-family:var(--mono);font-size:11px;color:var(--text)}
+.cred-item b{color:var(--teal)}
+.exp-wrap{background:var(--white);border:1px solid var(--border);border-radius:10px;overflow:auto}
+.exp-table{width:100%;border-collapse:collapse;font-size:12px}
+.exp-table th{text-align:left;padding:8px 10px;color:var(--muted);font-weight:600;border-bottom:1px solid var(--border);background:var(--bg);white-space:nowrap}
+.exp-table td{padding:7px 10px;border-bottom:1px solid #f2f4f8;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn-exp{background:var(--white);border:1px solid var(--border);border-radius:7px;padding:7px 16px;font-size:13px;cursor:pointer;margin:10px;color:var(--text)}
+.btn-exp:hover{border-color:var(--teal);color:var(--teal)}
+#modal-wrap{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;align-items:center;justify-content:center}
+#modal-wrap.open{display:flex}
+.modal{background:var(--white);border-radius:12px;width:380px;max-width:95vw;overflow:hidden}
+.modal-hd{background:var(--navy);color:#fff;padding:13px 16px;display:flex;align-items:center;justify-content:space-between}
+.modal-hd span{font-size:14px;font-weight:700}
+.modal-x{background:none;border:none;color:#fff;font-size:20px;cursor:pointer;line-height:1}
+.modal-bd{padding:16px;display:flex;flex-direction:column;gap:11px}
+.ts-row{background:#f0f4ff;border-radius:7px;padding:9px 12px;display:flex;align-items:center;gap:10px}
+.ts-row span:first-child{font-size:12px;color:var(--muted)}
+.ts-big{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--accent)}
+.mf label{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
+.asp-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.asp-btn{border:1.5px solid var(--border);border-radius:8px;padding:10px;font-size:12px;cursor:pointer;background:var(--white);color:var(--text);text-align:left;line-height:1.4;transition:all .2s;font-family:Arial,sans-serif}
+.asp-btn:hover{border-color:var(--teal);background:var(--teal-light);color:#1a3a35}
+.asp-btn.selected{border-color:var(--teal);background:var(--teal);color:#fff;font-weight:600}
+.mf select,.mf textarea{width:100%;border:1px solid var(--border);border-radius:7px;padding:8px 10px;font-size:13px;font-family:Arial,sans-serif;outline:none;color:var(--text);background:var(--white)}
+.mf select:focus,.mf textarea:focus{border-color:var(--teal)}
+.mf textarea{resize:none;height:72px}
+.modal-ft{padding:11px 16px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
+.btn-cancel{background:none;border:1px solid var(--border);border-radius:7px;padding:7px 16px;font-size:13px;cursor:pointer;color:var(--muted)}
+.btn-save{background:var(--teal);color:#fff;border:none;border-radius:7px;padding:7px 18px;font-size:13px;font-weight:700;cursor:pointer}
+.btn-save:hover{background:#1f5c50}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="l-logo">🎤</div>
+  <div class="l-title">Interview Skills Pilot Study</div>
+  <div class="l-sub">Video Annotation Research Platform</div>
+  <div class="l-box">
+    <label>Username</label>
+    <input type="text" id="lu" placeholder="e.g. p01" onkeydown="if(event.key==='Enter')doLogin()"/>
+    <label>Password</label>
+    <input type="password" id="lp" placeholder="Your password" onkeydown="if(event.key==='Enter')doLogin()"/>
+    <div class="l-err" id="lerr">Incorrect username or password.</div>
+    <button class="btn-login" onclick="doLogin()">Sign in</button>
+    <div class="l-hint">50 invited participants · Contact the researcher for access</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="top-nav">
+    <div class="nav-brand">🎤 Interview Skills Pilot Study</div>
+    <div class="nav-r">
+      <div class="nav-av" id="nav-av">P</div>
+      <span class="nav-nm" id="nav-nm">Participant</span>
+      <button class="btn-out" onclick="doLogout()">Sign out</button>
+    </div>
+  </div>
+  <div class="tabs-bar">
+    <button class="tab-btn active" id="tab-videos" onclick="showTab('p',this)">Videos</button>
+    <button class="tab-btn" id="tab-admin" onclick="showTab('a',this)" style="display:none">Admin panel</button>
+  </div>
+
+  <!-- PARTICIPANT VIEW -->
+  <div id="view-p">
+    <div class="vc-row" id="vc-row">
+      <span class="vc-lbl">Select video:</span>
+      <span id="no-vids-msg" style="font-size:12px;color:var(--muted);font-style:italic">No videos added yet — the researcher will upload them soon.</span>
+    </div>
+    <div class="reminder-bar" id="reminder">
+      <span>🔔</span>
+      <span id="rem-msg">You haven't commented yet — snap a timestamp and share your thoughts!</span>
+      <button class="rem-x" onclick="document.getElementById('reminder').style.display='none'">×</button>
+    </div>
+    <div class="player-layout">
+      <div class="video-col">
+        <div class="vplayer-wrap" id="vplayer-wrap">
+          <div class="placeholder" id="placeholder">
+            <div class="ico">🎬</div>
+            <p>No video selected.<br>Select a video above to begin.</p>
+          </div>
+        </div>
+        <div class="live-bar">
+          <div class="live-dot"></div>
+          <span class="live-lbl">Current time:</span>
+          <span class="live-val" id="live-val">0:00</span>
+          <span class="snap-ok" id="snap-ok">✓ Captured!</span>
+          <button class="btn-snap" onclick="doSnap()">📍 Snap timestamp</button>
+        </div>
+        <div class="add-bar">
+          <span class="add-hint" id="add-hint">Select a video, pause at a key moment, then snap a timestamp</span>
+          <button class="btn-add-c" onclick="openModal()">Add comment</button>
+        </div>
+      </div>
+      <div class="tips-col">
+        <div class="col-head">Welcome</div>
+        <div class="tips-body">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:4px">Tips for this study:</div>
+          <div class="tip">Select a video from the top bar to start watching.</div>
+          <div class="tip">Watch carefully and pause at moments you want to comment on.</div>
+          <div class="tip">Click <b>📍 Snap timestamp</b> to capture the exact moment.</div>
+          <div class="tip">Click <b>Add comment</b>, choose one of the 4 aspects, pick a quality rating, and write your observation.</div>
+          <div class="tip">Click any timestamp in your comments list to jump back to that moment.</div>
+        </div>
+      </div>
+      <div class="comments-col">
+        <div class="ch">Your comments <span class="ccount" id="ccount">0 comments</span></div>
+        <div class="clist" id="clist">
+          <div class="no-c" id="no-c">No comments yet.<br>Watch and annotate key moments!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN VIEW -->
+  <div id="view-admin">
+    <div class="a-sec">
+      <h3>Study overview</h3>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-n" id="st-v">0</div><div class="stat-l">Videos</div></div>
+        <div class="stat-card"><div class="stat-n" id="st-c">0</div><div class="stat-l">Comments</div></div>
+        <div class="stat-card"><div class="stat-n" id="st-p">0</div><div class="stat-l">Active participants</div></div>
+      </div>
+    </div>
+    <div class="a-sec">
+      <h3>Participant credentials</h3>
+      <div class="creds-box">
+        <div style="color:var(--muted);margin-bottom:6px">Share these login details with your 50 participants:</div>
+        <div class="creds-grid" id="creds-grid"></div>
+      </div>
+    </div>
+    <div class="a-sec">
+      <h3>Upload video</h3>
+      <div class="drop-zone" id="drop-zone">
+        <input type="file" id="file-input" accept="video/*" onchange="onFileChosen(this.files)"/>
+        <div class="drop-icon">📁</div>
+        <div class="drop-title">Click to choose a video or drag &amp; drop here</div>
+        <div class="drop-sub">Loads in your browser and is instantly available to participants</div>
+        <div class="drop-fmt">Supported: MP4 · MOV · WebM · OGG</div>
+      </div>
+      <div class="file-ready" id="file-ready">
+        <span style="font-size:22px">🎬</span>
+        <span class="file-ready-name" id="file-ready-name"></span>
+        <span class="file-ready-size" id="file-ready-size"></span>
+      </div>
+      <div class="title-row">
+        <input type="text" id="vid-title" placeholder="Give this video a title (e.g. Interview Session 1)"/>
+        <button class="btn-add-v" id="btn-add-v" onclick="confirmUpload()" disabled>+ Add to Videos tab</button>
+      </div>
+    </div>
+    <div class="a-sec">
+      <h3>Uploaded videos <span id="vcount-lbl" style="font-weight:400;color:var(--muted);font-size:12px"></span></h3>
+      <div class="vlist" id="vlist">
+        <div style="font-size:12px;color:var(--muted);font-style:italic;padding:8px 0" id="no-vids-admin">No videos uploaded yet.</div>
+      </div>
+    </div>
+    <div class="a-sec">
+      <h3>All comments — export</h3>
+      <div class="exp-wrap">
+        <table class="exp-table">
+          <thead><tr><th>Participant</th><th>Video</th><th>Timestamp</th><th>Aspect</th><th>Quality</th><th>Comment</th><th>Posted</th></tr></thead>
+          <tbody id="etable"></tbody>
+        </table>
+        <button class="btn-exp" onclick="exportCSV()">⬇ Export CSV</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modal-wrap">
+  <div class="modal">
+    <div class="modal-hd">
+      <span>Add timestamped comment</span>
+      <button class="modal-x" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-bd">
+      <div class="ts-row">
+        <span>Captured timestamp:</span>
+        <span class="ts-big" id="modal-ts">0:00</span>
+        <button onclick="doSnap();syncModal()" style="margin-left:auto;background:#1e3050;border:1px solid #3a5880;color:#90bfff;border-radius:5px;padding:4px 10px;font-size:11px;cursor:pointer">Re-snap</button>
+      </div>
+      <div class="mf">
+        <label>Select aspect</label>
+        <div class="asp-grid">
+          <button class="asp-btn" data-asp="I like this point" onclick="selectAsp(this)">👍 I like this point</button>
+          <button class="asp-btn" data-asp="I am rather good at this" onclick="selectAsp(this)">⭐ I am rather good at this</button>
+          <button class="asp-btn" data-asp="I did/saw this in the past" onclick="selectAsp(this)">🕐 I did/saw this in the past</button>
+          <button class="asp-btn" data-asp="I didn't realize I wasn't doing this" onclick="selectAsp(this)">💡 I didn't realize I wasn't doing this</button>
+        </div>
+      </div>
+      <div class="mf">
+        <label>Comment quality</label>
+        <select id="sel-q">
+          <option value="1">1 — Low quality</option>
+          <option value="2" selected>2 — Medium quality</option>
+          <option value="3">3 — High quality</option>
+        </select>
+      </div>
+      <div class="mf">
+        <label>Your observation</label>
+        <textarea id="ta-c" placeholder="Describe what you notice or think at this moment..."></textarea>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveComment()">Save comment</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const USERS=[
+  {u:'admin',p:'AT555',name:'Researcher',role:'admin'},
+  ...[...Array(50)].map((_,i)=>({
+    u:`p${String(i+1).padStart(2,'0')}`,
+    p:`pass${String(i+1).padStart(2,'0')}`,
+    name:`Participant ${i+1}`,
+    role:'participant'
+  }))
+];
+
+let S={user:null,videos:[],comments:[],currentVid:null,snapSecs:0,reminders:[],pendingFile:null,videoEl:null,selectedAsp:null};
+
+function fmt(s){s=Math.floor(s||0);return`${Math.floor(s/60)}:${(s%60).toString().padStart(2,'0')}`;}
+
+function persistComments(){
+  try{localStorage.setItem('isps_comments',JSON.stringify(S.comments));}catch(e){}
+}
+function hydrateComments(){
+  try{const r=localStorage.getItem('isps_comments');if(r)S.comments=JSON.parse(r);}catch(e){}
+}
+
+function doLogin(){
+  const u=document.getElementById('lu').value.trim();
+  const p=document.getElementById('lp').value.trim();
+  const user=USERS.find(x=>x.u===u&&x.p===p);
+  if(!user){document.getElementById('lerr').style.display='block';return;}
+  S.user=user;
+  document.getElementById('login-screen').style.display='none';
+  const app=document.getElementById('app');app.style.display='flex';app.style.flexDirection='column';
+  document.getElementById('nav-av').textContent=user.name.split(' ').map(w=>w[0]).join('').slice(0,2);
+  document.getElementById('nav-nm').textContent=user.name;
+  document.getElementById('tab-admin').style.display=user.role==='admin'?'':'none';
+  showTab('p',document.getElementById('tab-videos'));
+  refreshPills();
+}
+
+function doLogout(){
+  S.user=null;S.currentVid=null;S.snapSecs=0;clearReminders();
+  const old=document.getElementById('vplayer-wrap').querySelector('video');if(old)old.remove();
+  document.getElementById('placeholder').style.display='flex';
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('app').style.display='none';
+  document.getElementById('lu').value='';document.getElementById('lp').value='';
+  document.getElementById('lerr').style.display='none';
+  document.getElementById('tab-admin').style.display='none';
+}
+
+function showTab(tab,btn){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('view-p').style.display=tab==='p'?'block':'none';
+  document.getElementById('view-admin').style.display=tab==='a'?'block':'none';
+  if(tab==='p')refreshPills();
+  if(tab==='a')renderAdmin();
+}
+
+function refreshPills(){
+  const row=document.getElementById('vc-row');
+  row.querySelectorAll('.vc-pill').forEach(p=>p.remove());
+  const noMsg=document.getElementById('no-vids-msg');
+  if(!S.videos.length){noMsg.style.display='inline';return;}
+  noMsg.style.display='none';
+  S.videos.forEach(v=>{
+    const b=document.createElement('button');
+    b.className='vc-pill'+(S.currentVid?.id===v.id?' active':'');
+    b.textContent=v.title;
+    b.onclick=()=>{document.querySelectorAll('.vc-pill').forEach(p=>p.classList.remove('active'));b.classList.add('active');loadVideo(v);};
+    row.appendChild(b);
+  });
+  if(!S.currentVid&&S.videos.length){document.querySelector('.vc-pill').classList.add('active');loadVideo(S.videos[0]);}
+}
+
+function loadVideo(v){
+  S.currentVid=v;S.snapSecs=0;
+  document.getElementById('live-val').textContent='0:00';
+  document.getElementById('snap-ok').style.display='none';
+  document.getElementById('add-hint').textContent='Pause the video at a key moment, then click 📍 Snap timestamp';
+  renderComments();scheduleReminder(v.id);
+  const wrap=document.getElementById('vplayer-wrap');
+  document.getElementById('placeholder').style.display='none';
+  const old=wrap.querySelector('video');if(old)old.remove();
+  const vid=document.createElement('video');
+  vid.controls=true;vid.src=v.url;vid.preload='metadata';
+  vid.style.cssText='position:absolute;inset:0;width:100%;height:100%;background:#000;outline:none';
+  vid.addEventListener('timeupdate',()=>document.getElementById('live-val').textContent=fmt(vid.currentTime));
+  wrap.appendChild(vid);S.videoEl=vid;
+}
+
+function doSnap(){
+  S.snapSecs=Math.floor(S.videoEl?S.videoEl.currentTime:0);
+  document.getElementById('live-val').textContent=fmt(S.snapSecs);
+  document.getElementById('add-hint').textContent=`Snapped at ${fmt(S.snapSecs)} — now click Add comment`;
+  const ok=document.getElementById('snap-ok');ok.style.display='inline';
+  setTimeout(()=>ok.style.display='none',2000);
+}
+
+function selectAsp(btn){
+  document.querySelectorAll('.asp-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');S.selectedAsp=btn.dataset.asp;
+}
+
+function syncModal(){document.getElementById('modal-ts').textContent=fmt(S.snapSecs);}
+function openModal(){
+  if(!S.currentVid){alert('Please select a video first.');return;}
+  doSnap();syncModal();
+  document.getElementById('ta-c').value='';
+  document.querySelectorAll('.asp-btn').forEach(b=>b.classList.remove('selected'));
+  S.selectedAsp=null;
+  document.getElementById('modal-wrap').classList.add('open');
+  setTimeout(()=>document.getElementById('ta-c').focus(),80);
+}
+function closeModal(){document.getElementById('modal-wrap').classList.remove('open');}
+
+function saveComment(){
+  if(!S.selectedAsp){alert('Please select an aspect.');return;}
+  const text=document.getElementById('ta-c').value.trim();
+  if(!text){alert('Please write your observation.');return;}
+  const q=parseInt(document.getElementById('sel-q').value);
+  const ql=q===1?'Low Quality':q===2?'Medium Quality':'High Quality';
+  S.comments.push({vid:S.currentVid.id,participant:S.user.name,ts:fmt(S.snapSecs),secs:S.snapSecs,asp:S.selectedAsp,q,ql,text,at:new Date().toLocaleString()});
+  S.comments.sort((a,b)=>a.secs-b.secs);
+  closeModal();renderComments();persistComments();
+  document.getElementById('reminder').style.display='none';
+  clearReminders();scheduleReminder(S.currentVid.id);
+}
+
+function renderComments(){
+  const list=document.getElementById('clist');
+  const mine=S.comments.filter(c=>c.vid===S.currentVid?.id&&c.participant===S.user?.name);
+  document.getElementById('ccount').textContent=`${mine.length} comment${mine.length!==1?'s':''}`;
+  document.getElementById('no-c').style.display=mine.length?'none':'block';
+  list.querySelectorAll('.c-row').forEach(e=>e.remove());
+  mine.forEach(c=>{
+    const row=document.createElement('div');row.className='c-row';
+    const qcls=c.q===3?'cq-h':c.q===1?'cq-l':'cq-m';
+    row.innerHTML=`<div class="c-ts-col"><span class="c-ts-lnk" onclick="jumpTo(${c.secs})">${c.ts}</span><div class="c-ico">💬</div></div>
+    <div class="c-card"><div class="cq-bar ${qcls}">Comment Quality: ${c.q} (${c.ql})</div><div class="c-asp"><b>Aspect:</b> ${c.asp}</div><div class="c-body">${c.text}</div></div>`;
+    list.appendChild(row);
+  });
+  list.scrollTop=list.scrollHeight;
+}
+
+function jumpTo(secs){if(S.videoEl){S.videoEl.currentTime=secs;S.videoEl.play();S.snapSecs=secs;document.getElementById('live-val').textContent=fmt(secs);}}
+
+function scheduleReminder(vidId){
+  clearReminders();
+  const t=setTimeout(()=>{
+    const mine=S.comments.filter(c=>c.vid===vidId&&c.participant===S.user?.name);
+    document.getElementById('rem-msg').textContent=mine.length===0
+      ?"You haven't commented yet — pause the video, snap a timestamp, and share your thoughts!"
+      :"Great work! Keep adding observations as you watch.";
+    document.getElementById('reminder').style.display='flex';
+  },45000);
+  S.reminders.push(t);
+}
+function clearReminders(){S.reminders.forEach(clearTimeout);S.reminders=[];}
+
+function onFileChosen(files){
+  if(!files||!files[0])return;
+  const file=files[0];
+  if(!file.type.startsWith('video/')){alert('Please select a video file.');return;}
+  S.pendingFile=file;
+  const ti=document.getElementById('vid-title');
+  if(!ti.value.trim())ti.value=file.name.replace(/\.[^.]+$/,'').replace(/[-_]/g,' ');
+  document.getElementById('file-ready').style.display='flex';
+  document.getElementById('file-ready-name').textContent=file.name;
+  document.getElementById('file-ready-size').textContent=(file.size/1024/1024).toFixed(1)+' MB';
+  document.getElementById('btn-add-v').disabled=false;
+}
+
+function confirmUpload(){
+  if(!S.pendingFile)return;
+  const title=document.getElementById('vid-title').value.trim()||S.pendingFile.name;
+  S.videos.push({id:'vid_'+Date.now(),title,url:URL.createObjectURL(S.pendingFile),filename:S.pendingFile.name,size:(S.pendingFile.size/1024/1024).toFixed(1)+' MB'});
+  S.pendingFile=null;
+  document.getElementById('vid-title').value='';
+  document.getElementById('btn-add-v').disabled=true;
+  document.getElementById('file-ready').style.display='none';
+  document.getElementById('file-input').value='';
+  refreshPills();renderAdmin();
+  alert('✓ Video added! Switch to the Videos tab to watch it.');
+}
+
+const dz=document.getElementById('drop-zone');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag');});
+dz.addEventListener('dragleave',()=>dz.classList.remove('drag'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('drag');onFileChosen(e.dataTransfer.files);});
+
+function renderAdmin(){
+  const active=[...new Set(S.comments.map(c=>c.participant))].length;
+  document.getElementById('st-v').textContent=S.videos.length;
+  document.getElementById('st-c').textContent=S.comments.length;
+  document.getElementById('st-p').textContent=active;
+  document.getElementById('vcount-lbl').textContent=S.videos.length?`(${S.videos.length} video${S.videos.length!==1?'s':''})` :'';
+  document.getElementById('no-vids-admin').style.display=S.videos.length?'none':'block';
+  document.getElementById('vlist').querySelectorAll('.vli').forEach(e=>e.remove());
+  S.videos.forEach((v,i)=>{
+    const el=document.createElement('div');el.className='vli';
+    el.innerHTML=`<div class="vli-icon">🎬</div><div class="vli-info"><div class="vli-title">${v.title}</div><div class="vli-meta">${v.filename} · ${v.size}</div></div><button class="btn-rm" onclick="removeVideo(${i})">×</button>`;
+    document.getElementById('vlist').appendChild(el);
+  });
+  document.getElementById('creds-grid').innerHTML=USERS.filter(u=>u.role==='participant').map(u=>`<div class="cred-item"><b>${u.u}</b> / ${u.p}</div>`).join('');
+  document.getElementById('etable').innerHTML=S.comments.length
+    ?S.comments.map(c=>{const vt=S.videos.find(v=>v.id===c.vid)?.title||c.vid;
+      return`<tr><td>${c.participant}</td><td title="${vt}">${vt}</td><td style="font-family:var(--mono)">${c.ts}</td><td title="${c.asp}">${c.asp}</td><td>${c.q} (${c.ql})</td><td title="${c.text}">${c.text}</td><td>${c.at}</td></tr>`;}).join('')
+    :'<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:1rem">No comments yet</td></tr>';
+}
+
+function removeVideo(i){
+  if(!confirm('Remove this video?'))return;
+  URL.revokeObjectURL(S.videos[i].url);
+  if(S.currentVid?.id===S.videos[i].id){S.currentVid=null;const old=document.getElementById('vplayer-wrap').querySelector('video');if(old)old.remove();document.getElementById('placeholder').style.display='flex';}
+  S.videos.splice(i,1);refreshPills();renderAdmin();
+}
+
+function exportCSV(){
+  const rows=[['Participant','Video Title','Timestamp','Seconds','Aspect','Quality','Comment','Posted']];
+  S.comments.forEach(c=>{const vt=S.videos.find(v=>v.id===c.vid)?.title||c.vid;rows.push([c.participant,vt,c.ts,c.secs,c.asp,`${c.q} (${c.ql})`,c.text,c.at]);});
+  const csv=rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='interview_skills_comments.csv';a.click();
+}
+
+hydrateComments();
+</script>
+</body>
+</html>
